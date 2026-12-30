@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#050505" />
+  <title>2027 ✨ كل عام وأنتِ بخير</title>
+
+  <!-- Google Fonts: Arabic Calligraphy + Modern UI + Elegant Numerals -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Aref+Ruqaa:wght@400;700&family=Cormorant+Garamond:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600&family=Tajawal:wght@300;400;500;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="locked">
+  <!-- Background Audio Element -->
+  <audio id="bg-audio" src="audio.mp3" preload="auto" loop></audio>
+
+  <!-- Global Fixed Cosmic Backdrop Wrapper: Prevents Any Overflow or Touch Interference -->
+  <div class="cosmic-backdrop" aria-hidden="true">
+    <canvas id="galaxy-canvas"></canvas>
+    <div class="cosmic-vignette"></div>
+  </div>
+
+  <!-- Fixed Top-Left Sound / Mute Toggle -->
+  <button
+    id="sound-toggle"
+    class="sound-toggle"
+    type="button"
+    aria-label="تشغيل أو كتم الصوت"
+    aria-pressed="false"
+    title="الصوت"
+  >
+    <svg class="icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+      <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+      <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+    </svg>
+    <svg class="icon-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+      <line x1="23" y1="9" x2="17" y2="15"></line>
+      <line x1="17" y1="9" x2="23" y2="15"></line>
+    </svg>
+  </button>
+
+  <!-- =========================================================
+       SECTION 1: PASSCODE LOCK SCREEN OVERLAY
+       ========================================================= -->
+  <div id="lock-screen" class="lock-screen" role="dialog" aria-modal="true" aria-labelledby="lock-title">
+    <div class="lock-ambient-glow" aria-hidden="true"></div>
+    <div class="lock-container" id="lock-container">
+      <div class="lock-emblem" aria-hidden="true">
+        <svg viewBox="0 0 40 40" fill="none">
+          <path d="M20 3L22.6 15.4L35 18L22.6 20.6L20 33L17.4 20.6L5 18L17.4 15.4L20 3Z" fill="url(#emblemGrad)" />
+          <defs>
+            <linearGradient id="emblemGrad" x1="5" y1="3" x2="35" y2="33" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#FFF6D6" />
+              <stop offset="0.5" stop-color="#D4AF37" />
+              <stop offset="1" stop-color="#9A721C" />
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+
+      <h1 id="lock-title" class="lock-title">اكتب الرمز</h1>
+      <p class="lock-subtitle">اليوم اللي بدينا فيه</p>
+
+      <!-- 8-digit underline slots (LTR so DDMMYYYY reads naturally) -->
+      <div id="code-slots" class="code-slots" dir="ltr" aria-label="خانات الرمز السري">
+        <div class="code-slot active" data-index="0"><span></span></div>
+        <div class="code-slot" data-index="1"><span></span></div>
+        <span class="slot-divider" aria-hidden="true"></span>
+        <div class="code-slot" data-index="2"><span></span></div>
+        <div class="code-slot" data-index="3"><span></span></div>
+        <span class="slot-divider" aria-hidden="true"></span>
+        <div class="code-slot" data-index="4"><span></span></div>
+        <div class="code-slot" data-index="5"><span></span></div>
+        <div class="code-slot" data-index="6"><span></span></div>
+        <div class="code-slot" data-index="7"><span></span></div>
+      </div>
+
+      <p id="lock-feedback" class="lock-feedback" role="status" aria-live="polite"></p>
+
+      <!-- Sleek Circular Glassmorphic Keypad -->
+      <div class="keypad" dir="ltr" role="group" aria-label="لوحة الأرقام">
+        <button class="key-btn" type="button" data-digit="1">1</button>
+        <button class="key-btn" type="button" data-digit="2">2</button>
+        <button class="key-btn" type="button" data-digit="3">3</button>
+        <button class="key-btn" type="button" data-digit="4">4</button>
+        <button class="key-btn" type="button" data-digit="5">5</button>
+        <button class="key-btn" type="button" data-digit="6">6</button>
+        <button class="key-btn" type="button" data-digit="7">7</button>
+        <button class="key-btn" type="button" data-digit="8">8</button>
+        <button class="key-btn" type="button" data-digit="9">9</button>
+        <button class="key-btn key-btn--ghost" type="button" id="clear-btn" aria-label="مسح الكل" title="مسح الكل">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3l1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7L12 3z"></path>
+          </svg>
+        </button>
+        <button class="key-btn" type="button" data-digit="0">0</button>
+        <button class="key-btn key-btn--action" type="button" id="backspace-btn" aria-label="حذف رقم" title="حذف">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"></path>
+            <line x1="18" y1="9" x2="12" y2="15"></line>
+            <line x1="12" y1="9" x2="18" y2="15"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MAIN VERTICAL SCROLLING EXPERIENCE
+       ========================================================= -->
+  <main id="main-content" class="main-content" aria-hidden="true">
+
+    <!-- SECTION 2: FIREWORKS & NEW YEAR GREETING -->
+    <section id="hero" class="section hero-section">
+      <div class="fx-layer" aria-hidden="true">
+        <canvas id="fireworks-canvas"></canvas>
+      </div>
+
+      <div class="hero-content">
+        <div class="hero-sparkle-line" aria-hidden="true">
+          <span></span>
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 1l2.2 7.8L22 11l-7.8 2.2L12 21l-2.2-7.8L2 11l7.8-2.2L12 1z" />
+          </svg>
+          <span></span>
+        </div>
+
+        <h1 class="hero-date" dir="ltr" id="hero-date">01 Jan 2027</h1>
+        <p class="hero-greeting" id="hero-greeting">كل عام وأنتِ بخير يا حبيبتي</p>
+        <p class="hero-tagline" id="hero-tagline">سنة جديدة تبدأ... وأنتِ أجمل أقداري</p>
+      </div>
+
+      <a href="#counter" class="scroll-indicator" aria-label="انزل للأسفل">
+        <span class="scroll-text">اسحبي للأسفل</span>
+        <span class="scroll-arrow" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </span>
+      </a>
+    </section>
+
+    <!-- SECTION 3: LIVE RELATIONSHIP COUNTER -->
+    <section id="counter" class="section counter-section reveal">
+      <header class="section-header">
+        <h2 class="section-title">بدايتنا</h2>
+        <p class="section-subtitle" id="counter-subtitle">سوا من 8-9-2025</p>
+      </header>
+
+      <div class="orbit-wrapper" aria-live="off">
+        <!-- Decorative SVG golden orbit tracks -->
+        <svg class="orbit-svg" viewBox="0 0 400 400" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="orbitGrad" x1="0" y1="0" x2="400" y2="400" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#F3E5AB" stop-opacity="0.7" />
+              <stop offset="0.5" stop-color="#D4AF37" stop-opacity="0.18" />
+              <stop offset="1" stop-color="#F3E5AB" stop-opacity="0.65" />
+            </linearGradient>
+          </defs>
+          <circle cx="200" cy="200" r="164" stroke="url(#orbitGrad)" stroke-width="1.2" stroke-dasharray="4 7" />
+          <circle cx="200" cy="200" r="126" stroke="rgba(212, 175, 55, 0.22)" stroke-width="1" />
+          <circle cx="200" cy="200" r="184" stroke="rgba(243, 229, 171, 0.08)" stroke-width="1" />
+        </svg>
+
+        <!-- Slowly revolving golden star particles on the orbit -->
+        <div class="orbit-spinner" aria-hidden="true">
+          <span class="orbit-bead orbit-bead--1"></span>
+          <span class="orbit-bead orbit-bead--2"></span>
+        </div>
+
+        <!-- Large Central Circle: Total Days -->
+        <div class="orbit-center-circle">
+          <span class="counter-value counter-value--main" id="count-days" dir="ltr">0</span>
+          <span class="counter-label counter-label--main">يوم</span>
+        </div>
+
+        <!-- Three Smaller Orbiting Circles -->
+        <div class="orbit-satellite orbit-satellite--hours">
+          <span class="counter-value" id="count-hours" dir="ltr">00</span>
+          <span class="counter-label">ساعة</span>
+        </div>
+
+        <div class="orbit-satellite orbit-satellite--minutes">
+          <span class="counter-value" id="count-minutes" dir="ltr">00</span>
+          <span class="counter-label">دقيقة</span>
+        </div>
+
+        <div class="orbit-satellite orbit-satellite--seconds">
+          <span class="counter-value" id="count-seconds" dir="ltr">00</span>
+          <span class="counter-label">ثانية</span>
+        </div>
+      </div>
+
+      <div class="counter-summary-card">
+        <p class="counter-summary" id="counter-summary">جاري الحساب...</p>
+      </div>
+    </section>
+
+    <!-- SECTION 4: ROMANTIC LETTER CARD -->
+    <section id="letter" class="section letter-section reveal">
+      <header class="section-header">
+        <h2 class="section-title">رسالتي لكِ</h2>
+      </header>
+
+      <div class="letter-card-wrap">
+        <div class="letter-glow" aria-hidden="true"></div>
+        <article class="letter-card">
+          <!-- Delicate corner star ornaments -->
+          <span class="corner-ornament corner-tl" aria-hidden="true"></span>
+          <span class="corner-ornament corner-tr" aria-hidden="true"></span>
+          <span class="corner-ornament corner-bl" aria-hidden="true"></span>
+          <span class="corner-ornament corner-br" aria-hidden="true"></span>
+
+          <div class="letter-header-star" aria-hidden="true">✦</div>
+          <div id="letter-body" class="letter-body">
+            <!-- Populated cleanly from CONFIG in script.js -->
+          </div>
+          <footer class="letter-footer">
+            <span class="letter-signature" id="letter-signature">إلى الأبد، مع كل حبي</span>
+            <span class="letter-date-seal" id="letter-date-seal">1 يناير 2027</span>
+          </footer>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECTION 5: INTERACTIVE STAR CONSTELLATION (HEART) -->
+    <section id="constellation" class="section constellation-section reveal">
+      <header class="section-header">
+        <h2 class="section-title">تدري؟</h2>
+        <p class="section-subtitle constellation-subtitle" id="constellation-subtitle">المس النجمة اللي تلمع</p>
+      </header>
+
+      <div class="constellation-stage">
+        <div class="constellation-rays" id="constellation-rays" aria-hidden="true"></div>
+        <canvas id="sparkle-canvas" class="sparkle-canvas" aria-hidden="true"></canvas>
+
+        <svg
+          id="heart-svg"
+          class="heart-svg"
+          viewBox="0 0 360 330"
+          role="img"
+          aria-label="كوكبة نجوم على شكل قلب"
+        >
+          <defs>
+            <radialGradient id="heartAura" cx="50%" cy="48%" r="48%">
+              <stop offset="0%" stop-color="#F3E5AB" stop-opacity="0.28" />
+              <stop offset="55%" stop-color="#D4AF37" stop-opacity="0.1" />
+              <stop offset="100%" stop-color="#D4AF37" stop-opacity="0" />
+            </radialGradient>
+            <filter id="goldGlow" x="-50%" y="-50%" width="200%" height="200%">
+              <feGaussianBlur stdDeviation="3.2" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+            <filter id="softBlur" x="-40%" y="-40%" width="180%" height="180%">
+              <feGaussianBlur stdDeviation="10" />
+            </filter>
+          </defs>
+
+          <!-- Faint inner heart aura revealed upon completion -->
+          <path id="heart-aura-path" class="heart-aura-path" d="" fill="url(#heartAura)" />
+          <!-- Delicate faint dotted guide outline -->
+          <path id="heart-guide-path" class="heart-guide-path" d="" fill="none" />
+          <!-- Connected golden glowing lines layer -->
+          <g id="constellation-lines" filter="url(#goldGlow)"></g>
+          <!-- Interactive star nodes layer -->
+          <g id="constellation-stars"></g>
+        </svg>
+      </div>
+
+      <div class="phrase-box">
+        <p id="constellation-phrase" class="constellation-phrase" aria-live="polite"></p>
+        <div class="constellation-progress">
+          <div class="constellation-dots" id="constellation-dots" aria-hidden="true"></div>
+          <span class="constellation-count" id="constellation-count" dir="ltr">0 / 10</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 6: VINYL MOON MUSIC PLAYER -->
+    <section id="music" class="section music-section reveal">
+      <header class="section-header">
+        <h2 class="section-title">أغنية لكِ</h2>
+      </header>
+
+      <div class="player-shell">
+        <div class="vinyl-stage">
+          <!-- Soft amber aura behind spinning moon disc -->
+          <div class="vinyl-aura" id="vinyl-aura" aria-hidden="true"></div>
+
+          <!-- Decorative Golden Tonearm -->
+          <div class="tonearm" id="tonearm" aria-hidden="true">
+            <div class="tonearm-pivot"></div>
+            <div class="tonearm-rod"></div>
+            <div class="tonearm-head"></div>
+          </div>
+
+          <!-- Spinning Golden Vinyl Record with Realistic Full Moon Center -->
+          <div class="vinyl-disc" id="vinyl-disc" role="img" aria-label="أسطوانة ذهبية يتوسطها القمر المكتمل">
+            <div class="vinyl-grooves"></div>
+            <div class="vinyl-sheen"></div>
+            <div class="vinyl-ring"></div>
+            <div class="moon-center">
+              <div class="moon-fallback" aria-hidden="true"></div>
+              <img
+                id="moon-img"
+                src="moon.jpg"
+                alt="القمر المكتمل"
+                class="moon-img"
+                loading="lazy"
+                draggable="false"
+              />
+              <div class="moon-inner-glow" aria-hidden="true"></div>
+              <div class="spindle-hole" aria-hidden="true"></div>
+            </div>
+          </div>
+        </div>
+
+        <h3 class="song-title" id="song-title">I Will Always Love You</h3>
+        <p class="song-artist" id="song-artist">مختارة لكِ خصيصًا</p>
+
+        <!-- Sleek Golden Progress Bar (LTR for universal timeline feel) -->
+        <div class="progress-area" dir="ltr">
+          <div class="progress-bar-wrap">
+            <input
+              type="range"
+              id="seek-bar"
+              class="seek-bar"
+              min="0"
+              max="100"
+              value="0"
+              step="0.1"
+              aria-label="تقديم أو إرجاع الأغنية"
+            />
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+          <div class="time-row">
+            <span id="current-time">0:00</span>
+            <span id="total-duration">0:00</span>
+          </div>
+        </div>
+
+        <!-- Glowing Circular Golden Play / Pause Button -->
+        <button
+          id="play-pause-btn"
+          class="play-pause-btn"
+          type="button"
+          aria-label="تشغيل الأغنية"
+          aria-pressed="false"
+        >
+          <span class="btn-pulse" aria-hidden="true"></span>
+          <svg class="icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86a1 1 0 0 0-1.5.86z" />
+          </svg>
+          <svg class="icon-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <rect x="6" y="4.5" width="4.5" height="15" rx="1.2" />
+            <rect x="13.5" y="4.5" width="4.5" height="15" rx="1.2" />
+          </svg>
+        </button>
+
+        <p class="player-caption">شغّليها والقمر يدور لكِ</p>
+      </div>
+    </section>
+
+    <!-- Delicate Cosmic Footer -->
+    <footer class="site-footer">
+      <div class="footer-star" aria-hidden="true">✦</div>
+      <p>صُنع بكل حب · <span dir="ltr">2027</span></p>
+    </footer>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
